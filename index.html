@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>VentaFacil Bolivia | Control Comercial, TikTok Live, WhatsApp y Pagos QR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            vf: {
+              dark: '#072640',
+              navy: '#0B3B60',
+              blue: '#0F4C81',
+              emerald: '#10B981',
+              emeraldDark: '#059669',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+    .animate-live-dot {
+      animation: pulse-live 1.4s infinite ease-in-out;
+    }
+    @keyframes modalIn {
+      from { transform: translateY(20px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-panel {
+      animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- NOTIFICACIONES TOAST FLOTANTES (Sin alert() nunca) -->
+  <div id="toast-container" class="pointer-events-none fixed top-4 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ESTRUCTURA PRINCIPAL ADAPTATIVA: SIDEBAR EN DESKTOP + FLUIDA EN MÓVIL -->
+  <!-- ===================================================================== -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- =================================================================== -->
+    <!-- BARRA LATERAL IZQUIERDA (SOLO COMPUTADORA DE ESCRITORIO / TABLET MD+) -->
+    <!-- =================================================================== -->
+    <aside class="hidden md:flex md:w-72 lg:w-80 md:flex-col md:fixed md:inset-y-0 bg-gradient-to-b from-[#072640] via-[#0B3B60] to-[#072640] text-white border-r border-slate-800/40 z-30 shadow-xl">
+      <!-- Logo Corporativo -->
+      <div class="px-6 pt-6 pb-5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="16" height="26" rx="3.5" stroke="#FFFFFF" stroke-width="2.4"/>
+              <rect x="8" y="9" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <rect x="13" y="9" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <rect x="8" y="14.5" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <circle cx="14.8" cy="16.2" r="1.7" fill="#10B981"/>
+              <path d="M9 24.5H15" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M19 25L23.5 19.5L26.5 22.5L32 12" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M27.5 12H32V16.5" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-black text-xl tracking-tight leading-none">VENTA<span class="text-[#10B981]">FACIL</span></span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-md">BO</span>
+            </div>
+            <p class="text-xs text-sky-200/80 mt-1">SaaS Comercio & Live • CyberUp</p>
+          </div>
+        </div>
+
+        <!-- Selector Dual Modo Emprendedor vs Vista Comprador Live -->
+        <div class="mt-5 grid grid-cols-2 bg-[#04192B] p-1 rounded-xl border border-white/10">
+          <button id="desk-btn-merchant" onclick="switchMode('merchant')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#0B3B60] shadow-sm">
+            <span>📊</span>
+            <span>Emprendedor</span>
+          </button>
+          <button id="desk-btn-client" onclick="switchMode('client')" class="py-2 px-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+            <span>🛍️</span>
+            <span>Vista Cliente</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal Desktop -->
+      <nav id="desktop-nav" class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto no-scrollbar">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-widest text-sky-300/60 mb-2">Gestión Comercial</p>
+
+        <button onclick="switchTab('inicio')" data-tab="inicio" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold bg-white/15 text-white border border-white/10 transition">
+          <span class="flex items-center gap-3"><span class="text-base">🏠</span> Panel Ejecutivo</span>
+        </button>
+
+        <button onclick="switchTab('live')" data-tab="live" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-sky-100/80 hover:bg-white/10 hover:text-white transition">
+          <span class="flex items-center gap-3"><span class="text-base">🎥</span> TikTok Live Drop</span>
+          <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-400/30 px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-live-dot"></span> VIVO
+          </span>
+        </button>
+
+        <button onclick="switchTab('catalogo')" data-tab="catalogo" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-sky-100/80 hover:bg-white/10 hover:text-white transition">
+          <span class="flex items-center gap-3"><span class="text-base">📦</span> Catálogo y Stock</span>
+          <span id="desk-low-stock-pill" class="text-[11px] font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">2 bajos</span>
+        </button>
+
+        <button onclick="switchTab('pedidos')" data-tab="pedidos" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-sky-100/80 hover:bg-white/10 hover:text-white transition">
+          <span class="flex items-center gap-3"><span class="text-base">📲</span> Pedidos y Cobros QR</span>
+          <span id="desk-orders-badge" class="text-[11px] font-extrabold bg-[#10B981] text-white px-2 py-0.5 rounded-full">2</span>
+        </button>
+
+        <button onclick="switchTab('clientes')" data-tab="clientes" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-sky-100/80 hover:bg-white/10 hover:text-white transition">
+          <span class="flex items-center gap-3"><span class="text-base">👥</span> Clientes (CRM) y BI</span>
+        </button>
+      </nav>
+
+      <!-- Estado WhatsApp Cloud API + Coexistencia + Resumen Cuenta -->
+      <div class="p-4 border-t border-white/10 space-y-3 bg-[#051D31]/70">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              WhatsApp API + Coexistencia
+            </span>
+            <span class="text-[10px] text-sky-200 font-semibold">Meta Activo</span>
+          </div>
+          <div class="flex justify-between text-[11px] text-sky-100/80 mb-1">
+            <span>Cupo gratuito mensual</span>
+            <span class="font-bold text-white"><span id="desk-wa-used">340</span> / 1,000</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900/70 rounded-full overflow-hidden">
+            <div id="desk-wa-bar" class="h-full bg-gradient-to-r from-sky-400 to-[#10B981] rounded-full transition-all duration-500" style="width: 34%"></div>
+          </div>
+          <p class="text-[10px] text-sky-200/70 mt-1.5">Respuestas manuales desde celular: Bs 0</p>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center font-extrabold text-emerald-300 text-sm shrink-0">KM</div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">Killa Moda & Glow</p>
+              <p class="text-[11px] text-sky-200/75 truncate">Plan Emprendedor Live • LP</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-white/10 px-2 py-1 rounded-lg text-sky-200">Bs 80/mes</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- ENCABEZADO SUPERIOR COMPACTO (SOLO CELULAR < MD)                    -->
+    <!-- =================================================================== -->
+    <header class="md:hidden sticky top-0 z-30 bg-[#0B3B60] text-white px-4 pt-3 pb-3 shadow-md">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="16" height="26" rx="3.5" stroke="#FFFFFF" stroke-width="2.4"/>
+              <rect x="8" y="9" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <rect x="13" y="9" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <rect x="8" y="14.5" width="3.5" height="3.5" rx="0.8" fill="#FFFFFF"/>
+              <circle cx="14.8" cy="16.2" r="1.7" fill="#10B981"/>
+              <path d="M9 24.5H15" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M19 25L23.5 19.5L26.5 22.5L32 12" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M27.5 12H32V16.5" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-base tracking-tight leading-none">VENTA<span class="text-[#10B981]">FACIL</span></span>
+              <span class="text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded">BO</span>
+            </div>
+            <p class="text-[11px] text-sky-200/90 truncate mt-0.5">Killa Moda & Glow • La Paz</p>
+          </div>
+        </div>
+
+        <button onclick="switchTab('live')" class="min-h-[36px] flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/40 text-rose-200 px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0">
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-live-dot"></span>
+          <span>LIVE ON</span>
+        </button>
+      </div>
+
+      <!-- Selector Dual Modo en Celular -->
+      <div class="grid grid-cols-2 bg-[#072640] p-1 rounded-xl border border-white/10">
+        <button id="mob-btn-merchant" onclick="switchMode('merchant')" class="min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#0B3B60] shadow-sm">
+          <span>📊</span>
+          <span>Modo Emprendedor</span>
+        </button>
+        <button id="mob-btn-client" onclick="switchMode('client')" class="min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+          <span>🛍️</span>
+          <span>Vista Comprador</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- ÁREA DE CONTENIDO PRINCIPAL (FLUIDA HASTA MAX-W-7XL EN DESKTOP)     -->
+    <!-- =================================================================== -->
+    <div class="flex-1 md:pl-72 lg:pl-80 flex flex-col min-w-0">
+
+      <!-- Barra superior de contexto en Desktop -->
+      <div class="hidden md:flex items-center justify-between bg-white/90 backdrop-blur border-b border-slate-200/80 px-8 py-3.5 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <span id="desktop-breadcrumb" class="text-sm font-extrabold text-slate-900">Panel Ejecutivo</span>
+          <span class="text-slate-300">|</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            PWA Optimizada • Bolivia (BOB / Bs)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="openModal('modal-restock')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            + Compra Proveedor
+          </button>
+          <button onclick="openModal('modal-new-product')" class="px-3.5 py-2 rounded-xl bg-[#0B3B60] hover:bg-[#0F4C81] text-white text-xs font-bold transition">
+            + Publicar Producto
+          </button>
+          <button onclick="switchTab('live')" class="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition">
+            <span class="w-2 h-2 rounded-full bg-white animate-live-dot"></span>
+            <span>TikTok Live Drop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 1: MODO EMPRENDEDOR (5 MÓDULOS COMPLETOS)                   -->
+      <!-- ================================================================= -->
+      <main id="merchant-view" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-12">
+
+        <!-- --------------------------------------------------------------- -->
+        <!-- MÓDULO 1: INICIO (PANEL EJECUTIVO)                              -->
+        <!-- --------------------------------------------------------------- -->
+        <section id="tab-inicio" class="space-y-6">
+          <!-- Cabecera de bienvenida y CTA principal -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-[#0F4C81] bg-sky-50 px-2.5 py-0.5 rounded-full">Jueves, 26 Nov • Turno Noche</span>
+                <span class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">⚡ Modo offline listo</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-black text-slate-900 mt-1.5">Hola, Valeria — Control total de tu negocio</h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Resumen real en bolivianos tras descontar mercadería, envíos y pauta publicitaria.</p>
+            </div>
+            <button onclick="switchTab('live')" class="min-h-[46px] px-5 py-3 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] hover:brightness-105 active:scale-[0.98] text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 shrink-0 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-white animate-live-dot"></span>
+              <span>Iniciar TikTok Live Drop</span>
+            </button>
+          </div>
+
+          <!-- 4 KPIs PRINCIPALES EN LENGUAJE COTIDIANO (1 col móvil -> 2 tablet -> 4 desktop) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: Ganancia Neta Real de Hoy -->
+            <div class="bg-gradient-to-br from-[#0B3B60] via-[#0F4C81] to-[#072640] text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
+              <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-emerald-400/15 blur-xl"></div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-200">Ganancia neta real de hoy</span>
+                <span class="text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">+24.5%</span>
+              </div>
+              <p class="text-3xl font-black tracking-tight mt-2">Bs <span id="kpi-net-profit">645.00</span></p>
+              <p class="text-xs text-sky-200/85 mt-2">Margen neto promedio: <strong class="text-emerald-300">54.6%</strong></p>
+            </div>
+
+            <!-- KPI 2: Vendí Hoy -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Vendí hoy (bruto)</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">💰</span>
+              </div>
+              <p class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Bs <span id="kpi-sold-today">1,180.00</span></p>
+              <p class="text-xs text-slate-500 mt-2"><strong id="kpi-orders-count" class="text-emerald-600">9 pedidos</strong> cerrados hoy</p>
+            </div>
+
+            <!-- KPI 3: Me deben (por cobrar) -->
+            <div onclick="switchTab('clientes')" class="cursor-pointer bg-white hover:border-amber-300 rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Me deben (por cobrar)</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">⏳</span>
+              </div>
+              <p class="text-2xl sm:text-3xl font-black text-amber-600 mt-2">Bs <span id="kpi-owed-total">295.00</span></p>
+              <p class="text-xs text-slate-500 mt-2 flex items-center justify-between">
+                <span><strong id="kpi-debtors-count" class="text-slate-800">3 clientas</strong> con saldo</span>
+                <span class="font-bold text-amber-700">Cobrar →</span>
+              </p>
+            </div>
+
+            <!-- KPI 4: Gastos y Publicidad Hoy -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Gastos y publicidad hoy</span>
+                <span class="w-8 h-8 rounded-xl bg-sky-50 text-[#0B3B60] flex items-center justify-center text-base">📣</span>
+              </div>
+              <p class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Bs <span id="kpi-expenses-today">135.00</span></p>
+              <p class="text-xs text-slate-500 mt-2">Ads TikTok: <strong>Bs 85</strong> • Envíos: <strong>Bs 50</strong></p>
+            </div>
+          </div>
+
+          <!-- Acciones Rápidas Táctiles (Especialmente útiles en móvil y acceso rápido en PC) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onclick="openModal('modal-new-product')" class="min-h-[54px] bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/80 p-3.5 rounded-2xl shadow-xs flex items-center gap-3 text-left transition">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0B3B60] flex items-center justify-center text-lg font-bold shrink-0">➕</div>
+              <div class="min-w-0">
+                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">Publicar Producto</p>
+                <p class="text-[11px] text-slate-500 truncate">Listo en &lt; 1 min</p>
+              </div>
+            </button>
+
+            <button onclick="openModal('modal-restock')" class="min-h-[54px] bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/80 p-3.5 rounded-2xl shadow-xs flex items-center gap-3 text-left transition">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg shrink-0">📦</div>
+              <div class="min-w-0">
+                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">Registrar Compra</p>
+                <p class="text-[11px] text-slate-500 truncate">Costo promedio auto</p>
+              </div>
+            </button>
+
+            <button onclick="openQuickQR()" class="min-h-[54px] bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/80 p-3.5 rounded-2xl shadow-xs flex items-center gap-3 text-left transition">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">📲</div>
+              <div class="min-w-0">
+                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">Cobrar con QR</p>
+                <p class="text-[11px] text-slate-500 truncate">BCB Interoperable</p>
+              </div>
+            </button>
+
+            <button onclick="switchMode('client')" class="min-h-[54px] bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-200/80 p-3.5 rounded-2xl shadow-xs flex items-center gap-3 text-left transition">
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">🛍️</div>
+              <div class="min-w-0">
+                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">Ver Catálogo Live</p>
+                <p class="text-[11px] text-slate-500 truncate">Simular comprador</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Fila 2: Gráfico Comparativo de Canales + Estado WhatsApp Cloud API -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Gráfico Comparativo de Cierre y Rentabilidad (7 columnas en desktop) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Rendimiento y Cierre por Canal</h3>
+                  <p class="text-xs text-slate-500">Comparativa semanal en bolivianos (ventas cerradas vs tasa de conversión)</p>
+                </div>
+                <span class="self-start sm:self-auto text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">ROAS Global: 5.8x</span>
+              </div>
+
+              <!-- Gráfico de barras horizontal + mini sparkline SVG -->
+              <div class="space-y-4 my-1">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="flex items-center gap-2 text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#0B3B60]"></span> TikTok Live Drop (Bloqueo Stock)</span>
+                    <span class="text-[#0B3B60]">Bs 4,820 • <span class="text-emerald-600">46% cierre</span></span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#0B3B60] to-[#0F4C81] rounded-full" style="width: 68%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="flex items-center gap-2 text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span> WhatsApp Directo & Recompra CRM</span>
+                    <span class="text-slate-700">Bs 1,640 • <span class="text-emerald-600">52% cierre</span></span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-[#10B981] rounded-full" style="width: 23%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="flex items-center gap-2 text-slate-800"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Facebook Marketplace & Catálogo QR</span>
+                    <span class="text-slate-700">Bs 690 • <span class="text-slate-500">28% cierre</span></span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-sky-400 rounded-full" style="width: 14%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>💡 El bloqueo atómico en TikTok Live evitó <strong>7 sobreventas</strong> esta semana.</span>
+                <button onclick="switchTab('clientes')" class="font-bold text-[#0F4C81] hover:underline">Ver analítica BI →</button>
+              </div>
+            </div>
+
+            <!-- Widget WhatsApp Cloud API + Coexistencia (5 columnas en desktop) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">💬</div>
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">WhatsApp Cloud API</h3>
+                      <p class="text-xs text-slate-500">+591 76543210 • Embedded Signup v4</p>
+                    </div>
+                  </div>
+                  <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">Coexistencia Activa</span>
+                </div>
+
+                <div class="mt-4 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                  <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-slate-600">Tramo gratuito Meta (Política Oct 2026)</span>
+                    <span class="text-[#0B3B60]"><span id="wa-quota-used">340</span> / 1,000 msjs</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="wa-quota-bar" class="h-full bg-gradient-to-r from-[#0F4C81] to-[#10B981] rounded-full transition-all duration-500" style="width: 34%"></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-slate-500 mt-2">
+                    <span>Quedan <strong class="text-emerald-600" id="wa-quota-remaining">660</strong> mensajes gratis este mes</span>
+                    <span>Excedente: 0.0113 USD</span>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="mt-4 space-y-1.5 text-xs text-slate-600">
+                <li class="flex items-center gap-2">
+                  <span class="text-emerald-500 font-bold">✓</span>
+                  <span>Consolidación inteligente: resumen + QR en <strong>1 solo mensaje</strong>.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="text-emerald-500 font-bold">✓</span>
+                  <span>Coexistencia: chatea manual desde tu celular a <strong>costo Bs 0</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Fila 3: Actividad Reciente y Alertas de Stock Bajo -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Actividad Reciente (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-3.5">
+                <h3 class="text-base font-extrabold text-slate-900">Actividad Comercial en Tiempo Real</h3>
+                <button onclick="switchTab('pedidos')" class="text-xs font-bold text-[#0F4C81] hover:underline">Ver todos los pedidos →</button>
+              </div>
+              <div id="home-recent-activity" class="space-y-2.5">
+                <!-- Renderizado dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Alertas de Reposición de Stock (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between mb-3.5">
+                <h3 class="text-base font-extrabold text-slate-900">⚠️ Alertas de Stock Mínimo</h3>
+                <button onclick="openModal('modal-restock')" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg hover:bg-emerald-100">+ Reponer</button>
+              </div>
+              <div id="home-low-stock-alerts" class="space-y-2.5">
+                <!-- Renderizado dinámicamente -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- --------------------------------------------------------------- -->
+        <!-- MÓDULO 2: MODO TIKTOK LIVE DROP (CENTRO DE CONTROL EN VIVO)     -->
+        <!-- --------------------------------------------------------------- -->
+        <section id="tab-live" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Columna Izquierda (5 cols): Control de Transmisión, Enlace Fijado y QR Live -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-gradient-to-br from-slate-900 via-[#072640] to-slate-900 text-white rounded-2xl p-5 shadow-lg border border-slate-800">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span id="live-badge-dot" class="w-3 h-3 rounded-full bg-rose-500 animate-live-dot"></span>
+                    <span id="live-status-text" class="text-xs font-extrabold uppercase tracking-wider text-rose-400">TIKTOK LIVE DROP ACTIVO</span>
+                  </div>
+                  <button id="btn-toggle-live" onclick="toggleLiveSession()" class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition active:scale-95">
+                    Pausar Live
+                  </button>
+                </div>
+
+                <h2 class="text-lg font-black">Drop Nocturno: Abrigos & Glow La Paz</h2>
+                <p class="text-xs text-slate-300 mt-1">Cada reserva bloquea la variante elegida durante <strong class="text-emerald-400">10:00 minutos</strong>. Cero sobreventas.</p>
+
+                <!-- Enlace temporal para fijar en TikTok Live -->
+                <div class="mt-4 bg-white/10 rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Enlace fijado en comentarios TikTok</span>
+                    <span class="text-[10px] text-emerald-300 font-semibold">⚡ PWA 18 KB</span>
+                  </div>
+                  <p id="live-share-url" class="text-xs sm:text-sm font-mono text-emerald-300 bg-slate-950/50 px-3 py-2 rounded-xl truncate">ventafacil.bo/live/killa-drop-94</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="copyLiveLink()" class="min-h-[42px] py-2 px-3 rounded-xl bg-white text-slate-900 text-xs font-extrabold hover:bg-slate-100 active:scale-95 transition">
+                      📋 Copiar Enlace
+                    </button>
+                    <button onclick="switchMode('client')" class="min-h-[42px] py-2 px-3 rounded-xl bg-[#10B981] text-white text-xs font-extrabold hover:bg-[#059669] active:scale-95 transition">
+                      🛍️ Abrir Vitrina
+                    </button>
+                  </div>
+                </div>
+
+                <!-- QR para mostrar en pantalla durante el Live -->
+                <div class="mt-4 bg-white/5 border border-white/10 rounded-2xl p-3.5 flex items-center gap-3.5">
+                  <div class="bg-white p-2 rounded-xl shrink-0">
+                    <svg class="w-16 h-16" viewBox="0 0 80 80" fill="none">
+                      <rect width="80" height="80" rx="6" fill="white"/>
+                      <rect x="6" y="6" width="20" height="20" rx="3" stroke="#0B3B60" stroke-width="4"/>
+                      <rect x="12" y="12" width="8" height="8" fill="#0B3B60"/>
+                      <rect x="54" y="6" width="20" height="20" rx="3" stroke="#0B3B60" stroke-width="4"/>
+                      <rect x="60" y="12" width="8" height="8" fill="#0B3B60"/>
+                      <rect x="6" y="54" width="20" height="20" rx="3" stroke="#0B3B60" stroke-width="4"/>
+                      <rect x="12" y="60" width="8" height="8" fill="#0B3B60"/>
+                      <rect x="33" y="33" width="14" height="14" rx="3" fill="#10B981"/>
+                      <rect x="34" y="10" width="12" height="5" fill="#0B3B60"/>
+                      <rect x="54" y="36" width="18" height="6" fill="#0B3B60"/>
+                      <rect x="36" y="58" width="14" height="6" fill="#0B3B60"/>
+                      <rect x="56" y="54" width="16" height="16" rx="2" fill="#0B3B60"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-white">QR Catálogo en Vivo</p>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Muéstralo en cámara para que entren directo sin escribir.</p>
+                    <button onclick="simulateIncomingLiveOrder()" class="mt-2 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-[11px] font-bold transition">
+                      + Simular Comprador Live
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Contadores en tiempo real -->
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                  <div class="bg-white/5 rounded-xl p-2.5">
+                    <p class="text-[10px] text-slate-400">Espectadores</p>
+                    <p class="text-base font-black text-white mt-0.5" id="live-viewers-count">48</p>
+                  </div>
+                  <div class="bg-amber-500/15 border border-amber-400/25 rounded-xl p-2.5">
+                    <p class="text-[10px] text-amber-200">Bloqueados</p>
+                    <p class="text-base font-black text-amber-300 mt-0.5" id="live-locked-count">2 uds</p>
+                  </div>
+                  <div class="bg-emerald-500/15 border border-emerald-400/25 rounded-xl p-2.5">
+                    <p class="text-[10px] text-emerald-200">Cerrados Live</p>
+                    <p class="text-base font-black text-emerald-300 mt-0.5" id="live-closed-count">6</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna Derecha (7 cols): Cola de Reservas Atómicas + Stock en Vivo -->
+            <div class="lg:col-span-7 space-y-5">
+              <!-- Reservas Atómicas Activas -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
+                  <div>
+                    <h3 class="text-base font-extrabold text-slate-900">🔒 Cola de Reservas Atómicas en Vivo</h3>
+                    <p class="text-xs text-slate-500">Si el temporizador llega a 00:00, el sistema libera la prenda automáticamente.</p>
+                  </div>
+                  <button onclick="simulateIncomingLiveOrder()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0B3B60] hover:bg-[#0F4C81] text-white text-xs font-bold shrink-0 transition">
+                    + Simular Reserva
+                  </button>
+                </div>
+
+                <div id="atomic-locks-list" class="space-y-3">
+                  <!-- Renderizado dinámicamente -->
+                </div>
+              </div>
+
+              <!-- Inventario Disponible en Tiempo Real -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h3 class="text-base font-extrabold text-slate-900">Inventario Sincronizado para el Live</h3>
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Stock Atómico Activo</span>
+                </div>
+                <div id="live-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Renderizado dinámicamente -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- --------------------------------------------------------------- -->
+        <!-- MÓDULO 3: CATÁLOGO Y STOCK (COSTO PROMEDIO PONDERADO)           -->
+        <!-- --------------------------------------------------------------- -->
+        <section id="tab-catalogo" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">Catálogo, Compras e Inventario</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Cálculo automático de costo promedio ponderado y margen unitario en Bs.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openModal('modal-restock')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-extrabold shadow-xs transition">
+                + Compra Proveedor
+              </button>
+              <button onclick="openModal('modal-new-product')" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0B3B60] hover:bg-[#0F4C81] text-white text-xs font-extrabold shadow-xs transition">
+                + Publicar Producto
+              </button>
+            </div>
+          </div>
+
+          <!-- Buscador y Filtros por Categoría -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row gap-3">
+            <input id="catalog-search" oninput="renderCatalog()" type="text" placeholder="Buscar producto, talla, color..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]" />
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="setCategoryFilter('Todas')" data-cat="Todas" class="cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0B3B60] text-white shrink-0">Todas</button>
+              <button onclick="setCategoryFilter('Moda')" data-cat="Moda" class="cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">Moda</button>
+              <button onclick="setCategoryFilter('Cosmética')" data-cat="Cosmética" class="cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">Cosmética</button>
+              <button onclick="setCategoryFilter('Accesorios')" data-cat="Accesorios" class="cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">Accesorios</button>
+              <button id="btn-filter-low" onclick="toggleLowStockFilter()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold shrink-0">⚠️ Stock bajo</button>
+            </div>
+          </div>
+
+          <!-- Grid Responsivo de Productos (1 col móvil -> 2 tablet -> 3 desktop) -->
+          <div id="catalog-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </section>
+
+        <!-- --------------------------------------------------------------- -->
+        <!-- MÓDULO 4: PEDIDOS Y COBROS QR (BCB INTEROPERABLE)               -->
+        <!-- --------------------------------------------------------------- -->
+        <section id="tab-pedidos" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">Pedidos y Cobros QR Bolivia</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Interoperable BCB (Res. 137/2019) • Yape, Simple QR, Banco Unión, BNB y Mercantil.</p>
+            </div>
+            <button onclick="openQuickQR()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-sm transition">
+              📲 Generar Cobro QR Libre
+            </button>
+          </div>
+
+          <!-- Filtros de Estado -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="setOrderFilter('todos')" data-order-filter="todos" class="order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#0B3B60] text-white shrink-0">Todos</button>
+            <button onclick="setOrderFilter('Pendiente QR')" data-order-filter="Pendiente QR" class="order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">⏳ Pendiente QR</button>
+            <button onclick="setOrderFilter('Pagado')" data-order-filter="Pagado" class="order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">✅ Pagado</button>
+            <button onclick="setOrderFilter('Por Cobrar / Fiado')" data-order-filter="Por Cobrar / Fiado" class="order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">📒 Por Cobrar / Fiado</button>
+          </div>
+
+          <!-- Vista Tabla en Desktop (md+) y Tarjetas Táctiles en Celular (<md) -->
+          <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Pedido</th>
+                  <th class="py-3.5 px-4">Cliente & Origen</th>
+                  <th class="py-3.5 px-4">Detalle Productos</th>
+                  <th class="py-3.5 px-4">Total (Bs)</th>
+                  <th class="py-3.5 px-4">Estado</th>
+                  <th class="py-3.5 px-4 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Renderizado dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Lista en tarjetas para móvil -->
+          <div id="orders-mobile-list" class="md:hidden space-y-3">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </section>
+
+        <!-- --------------------------------------------------------------- -->
+        <!-- MÓDULO 5: CLIENTES (CRM) Y ANALÍTICA (BI)                       -->
+        <!-- --------------------------------------------------------------- -->
+        <section id="tab-clientes" class="hidden space-y-5">
+          <div>
+            <h2 class="text-xl font-black text-slate-900">Clientes (CRM) y Analítica Comercial</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Historial de compras, control de saldos pendientes ("me debe") y métricas de adquisición.</p>
+          </div>
+
+          <!-- 4 Métricas BI de Negocio -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Tasa de Cierre Global</p>
+              <p class="text-2xl font-black text-slate-900 mt-1">42.8%</p>
+              <p class="text-xs text-emerald-600 font-semibold mt-1">+6.2% con catálogo PWA</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+              <p class="text-[11px] font-bold uppercase text-slate-400">CAC (Costo Adquisición)</p>
+              <p class="text-2xl font-black text-[#0B3B60] mt-1">Bs 13.80</p>
+              <p class="text-xs text-slate-500 mt-1">Meta promedio: &lt; Bs 18</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+              <p class="text-[11px] font-bold uppercase text-slate-400">ROAS Publicitario</p>
+              <p class="text-2xl font-black text-[#10B981] mt-1">5.8x</p>
+              <p class="text-xs text-slate-500 mt-1">Bs 5.80 vendidos por Bs 1 pauta</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+              <p class="text-[11px] font-bold uppercase text-slate-400">Producto Más Rentable</p>
+              <p class="text-sm font-black text-slate-900 mt-1.5 leading-snug">Chaqueta Alpaca & Paño</p>
+              <p class="text-xs text-emerald-600 font-semibold mt-1">Bs 77 ganancia neta/ud</p>
+            </div>
+          </div>
+
+          <!-- Tabla CRM Desktop + Tarjetas Móvil -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-4 sm:px-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-slate-900">Cartera de Clientes y Saldos</h3>
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Cobro por WhatsApp en 1 toque</span>
+            </div>
+
+            <!-- Tabla Desktop -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-5">Cliente</th>
+                    <th class="py-3 px-4">Canal Origen</th>
+                    <th class="py-3 px-4">Total Comprado</th>
+                    <th class="py-3 px-4">Saldo ("Me debe")</th>
+                    <th class="py-3 px-5 text-right">Acciones CRM</th>
+                  </tr>
+                </thead>
+                <tbody id="crm-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Renderizado dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tarjetas Móvil -->
+            <div id="crm-mobile-list" class="md:hidden divide-y divide-slate-100">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 2: EXPERIENCIA DEL COMPRADOR EN TIKTOK LIVE DROP            -->
+      <!-- ================================================================= -->
+      <main id="client-view" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-28 md:pb-12 space-y-5">
+        <!-- Encabezado Vitrina Ultra Liviana -->
+        <div class="bg-gradient-to-r from-[#072640] via-[#0B3B60] to-[#0F4C81] text-white rounded-3xl p-5 sm:p-6 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 bg-rose-500 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+              EN VIVO EN TIKTOK • DROP NOCTURNO
+            </span>
+            <span class="text-xs text-sky-200 font-semibold bg-white/10 px-3 py-1 rounded-full">⚡ Carga rápida móvil (14.69 Mbps)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-black">Killa Moda & Glow — Catálogo en Vivo</h1>
+          <p class="text-xs sm:text-sm text-sky-100 mt-1 max-w-2xl">
+            Selecciona tu producto y talla/color para <strong>bloquear tu unidad por 10:00 minutos</strong> mientras confirmas tu pedido por WhatsApp o pagas con QR.
+          </p>
+        </div>
+
+        <!-- Banner de Reserva Activa del Comprador -->
+        <div id="client-active-reservation" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase text-amber-800 bg-amber-200 px-2.5 py-0.5 rounded-full">🔒 Unidad reservada para ti</span>
+                <span id="client-res-timer" class="font-mono text-sm font-black text-amber-900">10:00</span>
+              </div>
+              <p id="client-res-summary" class="text-sm font-extrabold text-slate-900 mt-1.5"></p>
+            </div>
+            <button onclick="openClientCheckoutModal()" class="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition">
+              Confirmar Pedido por WhatsApp / QR →
+            </button>
+          </div>
+        </div>
+
+        <!-- Vitrina de Productos Disponibles en Tiempo Real -->
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500">Stock Disponible Ahora</h2>
+          <span class="text-xs text-slate-500">Envíos La Paz, El Alto y todo el país</span>
+        </div>
+
+        <div id="client-catalog-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA PARA PULGAR (SOLO CELULAR < MD)     -->
+  <!-- ===================================================================== -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 pt-1.5 pb-2 grid grid-cols-5 gap-1 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+    <button onclick="switchTab('inicio')" data-tab="inicio" class="mob-nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-[#0B3B60] bg-sky-50 font-bold transition">
+      <span class="text-lg leading-none">🏠</span>
+      <span class="text-[10px] mt-1">Inicio</span>
+    </button>
+
+    <button onclick="switchTab('live')" data-tab="live" class="mob-nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium transition relative">
+      <span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-rose-500 animate-live-dot"></span>
+      <span class="text-lg leading-none">🎥</span>
+      <span class="text-[10px] mt-1">En Vivo</span>
+    </button>
+
+    <button onclick="switchTab('catalogo')" data-tab="catalogo" class="mob-nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium transition">
+      <span class="text-lg leading-none">📦</span>
+      <span class="text-[10px] mt-1">Stock</span>
+    </button>
+
+    <button onclick="switchTab('pedidos')" data-tab="pedidos" class="mob-nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium transition relative">
+      <span id="mob-orders-badge" class="absolute top-1 right-2.5 bg-[#10B981] text-white text-[9px] font-extrabold px-1.5 rounded-full">2</span>
+      <span class="text-lg leading-none">📲</span>
+      <span class="text-[10px] mt-1">Pedidos/QR</span>
+    </button>
+
+    <button onclick="switchTab('clientes')" data-tab="clientes" class="mob-nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-medium transition">
+      <span class="text-lg leading-none">👥</span>
+      <span class="text-[10px] mt-1">Clientes</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES RESPONSIVOS (BOTTOM SHEETS EN MÓVIL / CENTRADOS EN DESKTOP)   -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Modal + Publicar Producto -->
+  <div id="modal-new-product" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-50 text-[#0B3B60] px-2.5 py-0.5 rounded-full">Catálogo PWA + Live</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Publicar Nuevo Producto</h3>
+        </div>
+        <button onclick="closeModals()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="handleAddProduct(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del producto</label>
+            <input id="np-name" required type="text" placeholder="Ej. Abrigo Lana Illimani" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C81]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+            <select id="np-category" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="Moda">Moda</option>
+              <option value="Cosmética">Cosmética</option>
+              <option value="Accesorios">Accesorios</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Precio (Bs)</label>
+            <input id="np-price" required type="number" min="1" step="0.5" placeholder="160" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Costo (Bs)</label>
+            <input id="np-cost" required type="number" min="1" step="0.5" placeholder="90" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Stock inicial</label>
+            <input id="np-stock" required type="number" min="1" placeholder="10" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Icono visual</label>
+            <select id="np-emoji" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="🧥">🧥 Abrigo / Prenda</option>
+              <option value="👗">👗 Vestido / Conjunto</option>
+              <option value="✨">✨ Sérum / Skincare</option>
+              <option value="👜">👜 Cartera / Bolso</option>
+              <option value="👟">👟 Calzado</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Variantes (separadas por coma)</label>
+            <input id="np-variants" type="text" value="S • Camel, M • Camel, L • Negro" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-sm shadow-md transition">
+          Guardar y Publicar en Catálogo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Modal + Registrar Compra a Proveedor (Recálculo Costo Promedio Ponderado) -->
+  <div id="modal-restock" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">Inventario & Costos</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Registrar Compra a Proveedor</h3>
+        </div>
+        <button onclick="closeModals()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="handleRestock(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Producto a reponer</label>
+          <select id="rs-product" onchange="updateWeightedCostPreview()" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad comprada (uds)</label>
+            <input id="rs-qty" oninput="updateWeightedCostPreview()" required type="number" min="1" value="10" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Costo unitario compra (Bs)</label>
+            <input id="rs-unit-cost" oninput="updateWeightedCostPreview()" required type="number" min="1" step="0.5" value="95" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <!-- Previsualización del cálculo automático de Costo Promedio Ponderado -->
+        <div id="weighted-cost-preview" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-1">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <button type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-[#0B3B60] hover:bg-[#0F4C81] text-white font-extrabold text-sm shadow-md transition">
+          Ingresar Mercadería y Actualizar Costo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Modal Cobro QR Interoperable Bolivia (BCB Res. 137/2019) -->
+  <div id="modal-qr-payment" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-panel bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 text-center">
+      <div class="flex items-center justify-between text-left">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">BCB Res. 137/2019 • QR Interoperable</span>
+          <h3 id="qr-modal-title" class="text-lg font-black text-slate-900 mt-1">Cobro QR Exacto</h3>
+        </div>
+        <button onclick="closeModals()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div id="qr-custom-amount-box" class="hidden text-left">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Monto a cobrar (Bs)</label>
+        <input id="qr-custom-input" oninput="updateQRDisplayAmount(this.value)" type="number" min="1" value="165" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2 text-base font-extrabold text-[#0B3B60]" />
+      </div>
+
+      <div class="bg-gradient-to-b from-slate-50 to-slate-100 border-2 border-[#0B3B60]/15 rounded-2xl p-4 flex flex-col items-center">
+        <div class="flex items-center justify-between w-full text-[11px] font-bold text-slate-500 mb-1">
+          <span>Monto exacto</span>
+          <span class="text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-mono">Vigencia: <span id="qr-expiry-timer">14:58</span></span>
+        </div>
+        <p class="text-3xl font-black text-[#0B3B60] my-1">Bs <span id="qr-amount-display">185.00</span></p>
+        <p id="qr-client-detail" class="text-xs text-slate-600 mb-3">Pedido #VF-104 • Camila Quispe</p>
+
+        <!-- Código QR SVG Nítido -->
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+          <svg class="w-40 h-40" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="120" rx="8" fill="white"/>
+            <rect x="10" y="10" width="28" height="28" rx="4" stroke="#0B3B60" stroke-width="5"/>
+            <rect x="18" y="18" width="12" height="12" rx="2" fill="#0B3B60"/>
+            <rect x="82" y="10" width="28" height="28" rx="4" stroke="#0B3B60" stroke-width="5"/>
+            <rect x="90" y="18" width="12" height="12" rx="2" fill="#0B3B60"/>
+            <rect x="10" y="82" width="28" height="28" rx="4" stroke="#0B3B60" stroke-width="5"/>
+            <rect x="18" y="90" width="12" height="12" rx="2" fill="#0B3B60"/>
+            <rect x="46" y="12" width="6" height="6" fill="#0B3B60"/>
+            <rect x="58" y="12" width="6" height="12" fill="#0B3B60"/>
+            <rect x="70" y="18" width="6" height="6" fill="#0B3B60"/>
+            <rect x="46" y="28" width="12" height="6" fill="#0B3B60"/>
+            <rect x="12" y="46" width="12" height="6" fill="#0B3B60"/>
+            <rect x="30" y="46" width="6" height="12" fill="#0B3B60"/>
+            <rect x="18" y="64" width="12" height="6" fill="#0B3B60"/>
+            <rect x="82" y="46" width="6" height="12" fill="#0B3B60"/>
+            <rect x="96" y="46" width="12" height="6" fill="#0B3B60"/>
+            <rect x="88" y="64" width="18" height="6" fill="#0B3B60"/>
+            <rect x="46" y="82" width="6" height="14" fill="#0B3B60"/>
+            <rect x="58" y="88" width="12" height="6" fill="#0B3B60"/>
+            <rect x="76" y="82" width="6" height="18" fill="#0B3B60"/>
+            <rect x="90" y="90" width="18" height="6" fill="#0B3B60"/>
+            <rect x="96" y="102" width="12" height="6" fill="#0B3B60"/>
+            <rect x="45" y="45" width="30" height="30" rx="7" fill="#10B981"/>
+            <text x="60" y="64" text-anchor="middle" fill="white" font-size="11" font-weight="800" font-family="Inter, sans-serif">VF</text>
+          </svg>
+        </div>
+
+        <!-- Bancos / Billeteras compatibles Bolivia -->
+        <div class="flex flex-wrap justify-center gap-1.5 mt-3">
+          <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">Yape</span>
+          <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">Simple QR</span>
+          <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">Banco Unión</span>
+          <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">BNB</span>
+          <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-md text-slate-600">Mercantil</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="sendQRToWhatsApp()" class="min-h-[46px] py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+          💬 Enviar QR por WA
+        </button>
+        <button onclick="confirmQRPaid()" class="min-h-[46px] py-3 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-sm transition">
+          ✓ Confirmar Pago Recibido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Modal Checkout Comprador TikTok Live Drop -->
+  <div id="modal-client-checkout" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">Pedido Estructurado WhatsApp</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Finalizar Reserva del Live</h3>
+        </div>
+        <button onclick="closeModals()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div id="checkout-item-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between"></div>
+
+      <form onsubmit="submitClientOrder(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tu nombre completo</label>
+          <input id="co-name" required type="text" placeholder="Ej. Daniela Mendoza" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tu WhatsApp (+591)</label>
+            <input id="co-phone" required type="tel" placeholder="71234567" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Zona de entrega / Envío</label>
+            <select id="co-zone" class="w-full min-h-[44px] border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+              <option value="Sopocachi / Centro (LP)">Sopocachi / Centro (LP)</option>
+              <option value="Zona Sur / Calacoto (LP)">Zona Sur / Calacoto (LP)</option>
+              <option value="Miraflores (LP)">Miraflores (LP)</option>
+              <option value="El Alto (Estación Teleférico)">El Alto (Estación Teleférico)</option>
+              <option value="Envío Nacional (Flota/Courrier)">Envío Nacional (Santa Cruz / Cbba)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full min-h-[48px] py-3 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+          <span>Enviar Pedido a WhatsApp + Solicitar QR</span>
+          <span>💬</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Modal Cobrar por WhatsApp (Resumen Estructurado CRM) -->
+  <div id="modal-crm-whatsapp" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-panel bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">Coexistencia WhatsApp • Costo Bs 0</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">Mensaje de Cobro Listo</h3>
+        </div>
+        <button onclick="closeModals()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs text-slate-800 whitespace-pre-line font-medium leading-relaxed" id="crm-wa-message-preview"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="copyCRMMessage()" class="min-h-[46px] py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+          📋 Copiar Texto
+        </button>
+        <button onclick="dispatchCRMMessage()" class="min-h-[46px] py-3 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-sm transition">
+          💬 Enviar por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: ESTADO, LÓGICA FINANCIERA, BLOQUEOS ATÓMICOS Y RENDER     -->
+  <!-- ===================================================================== -->
+  <script>
+    const state = {
+      mode: 'merchant',
+      activeTab: 'inicio',
+      liveActive: true,
+      liveViewers: 48,
+      liveClosedCount: 6,
+      soldToday: 1180.00,
+      netProfitToday: 645.00,
+      expensesToday: 135.00,
+      ordersCountToday: 9,
+      waMessagesUsed: 340,
+      waMessagesLimit: 1000,
+      categoryFilter: 'Todas',
+      lowStockFilter: false,
+      orderFilter: 'todos',
+      activeQROrderId: null,
+      qrSecondsLeft: 898,
+      clientReservation: null,
+
+      products: [
+        {
+          id: 'P1',
+          name: 'Chaqueta Cropped Alpaca & Paño',
+          category: 'Moda',
+          price: 185,
+          avgCost: 108,
+          stock: 7,
+          minStock: 4,
+          variants: ['S • Camel', 'M • Camel', 'L • Negro'],
+          emoji: '🧥',
+          badge: 'Top Live'
+        },
+        {
+          id: 'P2',
+          name: 'Sérum Facial Vitamina C + Hialurónico',
+          category: 'Cosmética',
+          price: 95,
+          avgCost: 48,
+          stock: 3,
+          minStock: 5,
+          variants: ['30ml • Gotero'],
+          emoji: '✨',
+          badge: 'Stock Bajo'
+        },
+        {
+          id: 'P3',
+          name: 'Conjunto Deportivo Seamless Andean',
+          category: 'Moda',
+          price: 160,
+          avgCost: 89,
+          stock: 14,
+          minStock: 5,
+          variants: ['S • Esmeralda', 'M • Azul Marino', 'L • Negro'],
+          emoji: '🧘‍♀️',
+          badge: 'Nuevo Drop'
+        },
+        {
+          id: 'P4',
+          name: 'Bolso Bandolera Cuero Vegano La Paz',
+          category: 'Accesorios',
+          price: 130,
+          avgCost: 72,
+          stock: 2,
+          minStock: 4,
+          variants: ['Única • Terracota', 'Única • Negro'],
+          emoji: '👜',
+          badge: 'Últimas 2'
+        },
+        {
+          id: 'P5',
+          name: 'Bálsamo Labial Hidratante Rosa Mosqueta',
+          category: 'Cosmética',
+          price: 45,
+          avgCost: 21,
+          stock: 18,
+          minStock: 6,
+          variants: ['Tono Nude', 'Tono Berry'],
+          emoji: '💄',
+          badge: 'Alta Rotación'
+        },
+        {
+          id: 'P6',
+          name: 'Gafas Sol UV400 Montura Carei',
+          category: 'Accesorios',
+          price: 110,
+          avgCost: 54,
+          stock: 9,
+          minStock: 4,
+          variants: ['Carei Clásico', 'Negro Mate'],
+          emoji: '🕶️',
+          badge: 'Tendencia'
+        }
+      ],
+
+      atomicLocks: [
+        {
+          id: 'LK-01',
+          buyer: '@paola_lpz (TikTok)',
+          productName: 'Chaqueta Cropped Alpaca & Paño',
+          variant: 'M • Camel',
+          amount: 185,
+          secondsLeft: 512
+        },
+        {
+          id: 'LK-02',
+          buyer: '@andrea.mamani99',
+          productName: 'Bolso Bandolera Cuero Vegano La Paz',
+          variant: 'Única • Terracota',
+          amount: 130,
+          secondsLeft: 328
+        }
+      ],
+
+      orders: [
+        {
+          id: 'VF-104',
+          client: 'Camila Quispe',
+          phone: '76219843',
+          origin: 'TikTok Live',
+          items: '1x Chaqueta Cropped Alpaca (M • Camel)',
+          total: 185,
+          status: 'Pendiente QR',
+          time: 'Hace 4 min'
+        },
+        {
+          id: 'VF-103',
+          client: 'Lucía Fernández',
+          phone: '70541289',
+          origin: 'TikTok Live',
+          items: '2x Sérum Facial Vitamina C (30ml)',
+          total: 190,
+          status: 'Pendiente QR',
+          time: 'Hace 11 min'
+        },
+        {
+          id: 'VF-102',
+          client: 'Natalia Choque',
+          phone: '71560922',
+          origin: 'TikTok Live',
+          items: '1x Conjunto Seamless (M • Azul Marino)',
+          total: 160,
+          status: 'Por Cobrar / Fiado',
+          time: 'Ayer, 21:40'
+        },
+        {
+          id: 'VF-101',
+          client: 'Mariana Torrez',
+          phone: '77782310',
+          origin: 'Facebook',
+          items: '1x Bolso Bandolera Cuero Vegano',
+          total: 130,
+          status: 'Pagado',
+          time: 'Hoy, 16:20'
+        }
+      ],
+
+      customers: [
+        {
+          id: 'C1',
+          name: 'Camila Quispe',
+          phone: '76219843',
+          origin: 'TikTok Live',
+          totalSpent: 740,
+          ordersCount: 4,
+          owed: 185,
+          lastNote: 'Entrega coordinada Teleférico Amarillo • Paga con QR'
+        },
+        {
+          id: 'C2',
+          name: 'Natalia Choque',
+          phone: '71560922',
+          origin: 'TikTok Live',
+          totalSpent: 520,
+          ordersCount: 3,
+          owed: 65,
+          lastNote: 'Saldo restante de conjunto deportivo Seamless'
+        },
+        {
+          id: 'C3',
+          name: 'Valeria Apaza',
+          phone: '78912340',
+          origin: 'Instagram',
+          totalSpent: 410,
+          ordersCount: 3,
+          owed: 45,
+          lastNote: 'Falta completar pago QR de sérum facial'
+        },
+        {
+          id: 'C4',
+          name: 'Mariana Torrez',
+          phone: '77782310',
+          origin: 'Facebook',
+          totalSpent: 890,
+          ordersCount: 5,
+          owed: 0,
+          lastNote: 'Clienta VIP Zona Sur • Paga al instante'
+        },
+        {
+          id: 'C5',
+          name: 'Sofía Condori',
+          phone: '72094412',
+          origin: 'QR Catálogo',
+          totalSpent: 340,
+          ordersCount: 2,
+          owed: 0,
+          lastNote: 'Compró escaneando QR en feria Sopocachi'
+        }
+      ]
+    };
+
+    const tabTitles = {
+      inicio: 'Panel Ejecutivo',
+      live: 'Modo TikTok Live Drop',
+      catalogo: 'Catálogo, Compras e Inventario',
+      pedidos: 'Pedidos y Cobros QR Bolivia',
+      clientes: 'Clientes (CRM) y Analítica BI'
+    };
+
+    // Notificaciones Toast (Sin alert() nunca)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-slate-900 text-white border-[#10B981]',
+        info: 'bg-[#0B3B60] text-white border-sky-400',
+        warning: 'bg-amber-600 text-white border-amber-200'
+      };
+      toast.className = `${styles[type] || styles.success} border-l-4 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center justify-between gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Cambio entre Modo Emprendedor y Vista Comprador Live
+    function switchMode(mode) {
+      state.mode = mode;
+      const merchantView = document.getElementById('merchant-view');
+      const clientView = document.getElementById('client-view');
+      const mobNav = document.getElementById('mobile-bottom-nav');
+
+      const deskM = document.getElementById('desk-btn-merchant');
+      const deskC = document.getElementById('desk-btn-client');
+      const mobM = document.getElementById('mob-btn-merchant');
+      const mobC = document.getElementById('mob-btn-client');
+
+      if (mode === 'merchant') {
+        merchantView.classList.remove('hidden');
+        clientView.classList.add('hidden');
+        mobNav.classList.remove('hidden');
+
+        deskM.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#0B3B60] shadow-sm';
+        deskC.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
+        mobM.className = 'min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#0B3B60] shadow-sm';
+        mobC.className = 'min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
+        document.getElementById('desktop-breadcrumb').textContent = tabTitles[state.activeTab];
+      } else {
+        merchantView.classList.add('hidden');
+        clientView.classList.remove('hidden');
+        mobNav.classList.add('hidden');
+
+        deskC.className = 'py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-[#10B981] text-white shadow-sm';
+        deskM.className = 'py-2 px-2.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
+        mobC.className = 'min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-[#10B981] text-white shadow-sm';
+        mobM.className = 'min-h-[36px] py-1.5 px-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
+        document.getElementById('desktop-breadcrumb').textContent = 'Vista Comprador • TikTok Live Drop';
+        renderClientCatalog();
+      }
+    }
+
+    // Navegación entre las 5 pestañas principales
+    function switchTab(tabName) {
+      if (state.mode !== 'merchant') switchMode('merchant');
+      state.activeTab = tabName;
+
+      ['inicio', 'live', 'catalogo', 'pedidos', 'clientes'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.getElementById('desktop-breadcrumb').textContent = tabTitles[tabName];
+
+      // Actualizar estado activo en Sidebar Desktop
+      document.querySelectorAll('.desk-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.className = 'desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold bg-white/15 text-white border border-white/10 transition';
+        } else {
+          btn.className = 'desk-nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-sky-100/80 hover:bg-white/10 hover:text-white transition';
+        }
+      });
+
+      // Actualizar estado activo en Barra Inferior Móvil
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.classList.add('text-[#0B3B60]', 'bg-sky-50', 'font-bold');
+          btn.classList.remove('text-slate-500', 'font-medium');
+        } else {
+          btn.classList.remove('text-[#0B3B60]', 'bg-sky-50', 'font-bold');
+          btn.classList.add('text-slate-500', 'font-medium');
+        }
+      });
+
+      renderAll();
+    }
+
+    // Modales
+    function openModal(id) {
+      if (id === 'modal-restock') {
+        const select = document.getElementById('rs-product');
+        select.innerHTML = state.products.map(p =>
+          `<option value="${p.id}">${p.emoji} ${p.name} (Stock actual: ${p.stock} • Costo: Bs ${p.avgCost})</option>`
+        ).join('');
+        updateWeightedCostPreview();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModals() {
+      ['modal-new-product', 'modal-restock', 'modal-qr-payment', 'modal-client-checkout', 'modal-crm-whatsapp'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    // Renderizar Panel Ejecutivo (Inicio)
+    function renderHome() {
+      document.getElementById('kpi-net-profit').textContent = state.netProfitToday.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('kpi-sold-today').textContent = state.soldToday.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('kpi-orders-count').textContent = `${state.ordersCountToday} pedidos`;
+
+      const debtors = state.customers.filter(c => c.owed > 0);
+      const owedSum = debtors.reduce((acc, c) => acc + c.owed, 0);
+      document.getElementById('kpi-owed-total').textContent = owedSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('kpi-debtors-count').textContent = `${debtors.length} clientas`;
+
+      // Contadores de pedidos pendientes
+      const pendingOrdersCount = state.orders.filter(o => o.status !== 'Pagado').length;
+      document.getElementById('mob-orders-badge').textContent = pendingOrdersCount;
+      document.getElementById('desk-orders-badge').textContent = pendingOrdersCount;
+
+      // Cuota WhatsApp Cloud API
+      const pct = Math.min(100, Math.round((state.waMessagesUsed / state.waMessagesLimit) * 100));
+      const remaining = Math.max(0, state.waMessagesLimit - state.waMessagesUsed);
+      document.getElementById('wa-quota-used').textContent = state.waMessagesUsed;
+      document.getElementById('wa-quota-remaining').textContent = remaining;
+      document.getElementById('wa-quota-bar').style.width = `${pct}%`;
+      document.getElementById('desk-wa-used').textContent = state.waMessagesUsed;
+      document.getElementById('desk-wa-bar').style.width = `${pct}%`;
+
+      // Actividad reciente
+      const activityEl = document.getElementById('home-recent-activity');
+      activityEl.innerHTML = state.orders.slice(0, 4).map(o => {
+        const badgeStyle = o.status === 'Pagado'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : o.status === 'Por Cobrar / Fiado'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-[#0B3B60]">#${o.id}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${o.client}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0B3B60] shrink-0">${o.origin}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${o.items}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs sm:text-sm font-black text-slate-900">Bs ${o.total.toFixed(2)}</p>
+              <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeStyle} mt-0.5">${o.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Alertas de Stock Mínimo
+      const lowProducts = state.products.filter(p => p.stock <= p.minStock);
+      document.getElementById('desk-low-stock-pill').textContent = `${lowProducts.length} bajos`;
+      const alertsEl = document.getElementById('home-low-stock-alerts');
+      if (lowProducts.length === 0) {
+        alertsEl.innerHTML = `<p class="text-xs text-emerald-700 bg-emerald-50 p-3 rounded-xl font-semibold">✓ Todo el inventario está por encima del stock mínimo.</p>`;
+      } else {
+        alertsEl.innerHTML = lowProducts.map(p => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${p.emoji}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">${p.name}</p>
+                <p class="text-[11px] text-amber-800 font-semibold">Quedan ${p.stock} uds (mínimo ${p.minStock})</p>
+              </div>
+            </div>
+            <button onclick="openModal('modal-restock')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-extrabold shrink-0 hover:bg-amber-100">
+              Reponer
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Renderizar Modo TikTok Live Drop
+    function renderLive() {
+      document.getElementById('live-locked-count').textContent = `${state.atomicLocks.length} uds`;
+      document.getElementById('live-closed-count').textContent = state.liveClosedCount;
+
+      const locksContainer = document.getElementById('atomic-locks-list');
+      if (state.atomicLocks.length === 0) {
+        locksContainer.innerHTML = `
+          <div class="p-6 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-xs font-bold text-slate-500">No hay reservas temporales en curso ahora.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Pulsa "+ Simular Reserva" o entra a "Vista Cliente" para probar el bloqueo atómico.</p>
+          </div>
+        `;
+      } else {
+        locksContainer.innerHTML = state.atomicLocks.map(lock => {
+          const mins = Math.floor(lock.secondsLeft / 60);
+          const secs = String(lock.secondsLeft % 60).padStart(2, '0');
+          return `
+            <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-black text-slate-900 truncate">${lock.buyer}</span>
+                  <span class="font-mono text-xs font-extrabold bg-amber-200 text-amber-950 px-2 py-0.5 rounded-lg">⏱️ ${String(mins).padStart(2, '0')}:${secs}</span>
+                </div>
+                <p class="text-xs text-slate-700 mt-1">${lock.productName} • <strong>${lock.variant}</strong> — <span class="font-extrabold text-[#0B3B60]">Bs ${lock.amount.toFixed(2)}</span></p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="releaseLock('${lock.id}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold transition">
+                  Liberar
+                </button>
+                <button onclick="convertLockToOrder('${lock.id}')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-xs transition">
+                  ✓ Confirmar WA
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const liveProductsEl = document.getElementById('live-products-list');
+      liveProductsEl.innerHTML = state.products.map(p => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${p.emoji}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${p.name}</p>
+              <p class="text-[11px] text-slate-500 truncate">${p.variants.join(' • ')}</p>
+              <p class="text-xs font-black text-[#0B3B60] mt-0.5">Bs ${p.price.toFixed(2)}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 ${p.stock <= p.minStock ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+            ${p.stock} disp.
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function toggleLiveSession() {
+      state.liveActive = !state.liveActive;
+      const dot = document.getElementById('live-badge-dot');
+      const text = document.getElementById('live-status-text');
+      const btn = document.getElementById('btn-toggle-live');
+      if (state.liveActive) {
+        dot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-live-dot';
+        text.textContent = 'TIKTOK LIVE DROP ACTIVO';
+        text.className = 'text-xs font-extrabold uppercase tracking-wider text-rose-400';
+        btn.textContent = 'Pausar Live';
+        btn.className = 'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition';
+        showToast('🔴 Sesión TikTok Live Drop activada con bloqueo atómico', 'success');
+      } else {
+        dot.className = 'w-3 h-3 rounded-full bg-slate-500';
+        text.textContent = 'LIVE PAUSADO • VITRINA ACTIVA';
+        text.className = 'text-xs font-extrabold uppercase tracking-wider text-slate-400';
+        btn.textContent = 'Reanudar Live';
+        btn.className = 'min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-[#10B981] hover:bg-[#059669] text-white transition';
+        showToast('Transmisión en pausa. El catálogo sigue disponible.', 'info');
+      }
+    }
+
+    function copyLiveLink() {
+      const url = document.getElementById('live-share-url').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = `https://${url}`;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('📋 Enlace TikTok Live copiado para fijar en tu transmisión', 'success');
+    }
+
+    function simulateIncomingLiveOrder() {
+      const available = state.products.find(p => p.stock > 0);
+      if (!available) {
+        showToast('No queda stock disponible para reservar', 'warning');
+        return;
+      }
+      available.stock -= 1;
+      const buyers = ['@valen_scz', '@carla.paz26', '@dayana_shop', '@melany_bo', '@gabrielalpz'];
+      const buyer = buyers[Math.floor(Math.random() * buyers.length)];
+      state.atomicLocks.unshift({
+        id: 'LK-' + Math.floor(10 + Math.random() * 89),
+        buyer,
+        productName: available.name,
+        variant: available.variants[0] || 'Única',
+        amount: available.price,
+        secondsLeft: 600
+      });
+      showToast(`🔒 Reserva atómica creada para ${buyer} (10:00 min)`, 'info');
+      renderAll();
+    }
+
+    function releaseLock(lockId) {
+      const idx = state.atomicLocks.findIndex(l => l.id === lockId);
+      if (idx === -1) return;
+      const lock = state.atomicLocks.splice(idx, 1)[0];
+      const prod = state.products.find(p => p.name === lock.productName);
+      if (prod) prod.stock += 1;
+      showToast(`🔓 Reserva liberada: +1 ud devuelta al stock de ${lock.productName}`, 'info');
+      renderAll();
+    }
+
+    function convertLockToOrder(lockId) {
+      const idx = state.atomicLocks.findIndex(l => l.id === lockId);
+      if (idx === -1) return;
+      const lock = state.atomicLocks.splice(idx, 1)[0];
+
+      const newOrderId = 'VF-' + (105 + state.orders.length);
+      state.orders.unshift({
+        id: newOrderId,
+        client: lock.buyer.replace('@', ''),
+        phone: '765' + Math.floor(10000 + Math.random() * 89999),
+        origin: 'TikTok Live',
+        items: `1x ${lock.productName} (${lock.variant})`,
+        total: lock.amount,
+        status: 'Pendiente QR',
+        time: 'Ahora mismo'
+      });
+
+      state.liveClosedCount += 1;
+      state.waMessagesUsed += 1;
+      showToast(`✅ Pedido #${newOrderId} confirmado en WhatsApp + QR (1 msj consolidado)`, 'success');
+      renderAll();
+    }
+
+    // Catálogo y Stock
+    function setCategoryFilter(cat) {
+      state.categoryFilter = cat;
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0B3B60] text-white shrink-0'
+          : 'cat-filter-btn min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 shrink-0';
+      });
+      renderCatalog();
+    }
+
+    function toggleLowStockFilter() {
+      state.lowStockFilter = !state.lowStockFilter;
+      const btn = document.getElementById('btn-filter-low');
+      btn.className = state.lowStockFilter
+        ? 'min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-900 shrink-0'
+        : 'min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold shrink-0';
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('catalog-search')?.value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchText = p.name.toLowerCase().includes(q) || p.variants.join(' ').toLowerCase().includes(q);
+        const matchCat = state.categoryFilter === 'Todas' || p.category === state.categoryFilter;
+        const matchLow = !state.lowStockFilter || p.stock <= p.minStock;
+        return matchText && matchCat && matchLow;
+      });
+
+      const list = document.getElementById('catalog-list');
+      list.innerHTML = filtered.map(p => {
+        const unitProfit = p.price - p.avgCost;
+        const marginPct = Math.round((unitProfit / p.price) * 100);
+        const isLow = p.stock <= p.minStock;
+        return `
+          <div class="bg-white rounded-2xl p-4 border ${isLow ? 'border-amber-300' : 'border-slate-200/80'} shadow-xs flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${p.emoji}</div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${p.category}</span>
+                  <h4 class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2">${p.name}</h4>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold shrink-0 ${isLow ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-700'}">
+                ${p.stock} uds
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-1">
+              ${p.variants.map(v => `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">${v}</span>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-100 text-xs">
+              <div>
+                <p class="text-[10px] text-slate-400">Precio Venta</p>
+                <p class="font-black text-[#0B3B60]">Bs ${p.price.toFixed(2)}</p>
+              </div>
+              <div>
+                <p class="text-[10px] text-slate-400">Costo Prom.</p>
+                <p class="font-bold text-slate-700">Bs ${p.avgCost.toFixed(2)}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-slate-400">Margen/ud</p>
+                <p class="font-extrabold text-[#10B981]">+Bs ${unitProfit.toFixed(2)} (${marginPct}%)</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('np-name').value.trim();
+      const category = document.getElementById('np-category').value;
+      const price = parseFloat(document.getElementById('np-price').value);
+      const cost = parseFloat(document.getElementById('np-cost').value);
+      const stock = parseInt(document.getElementById('np-stock').value, 10);
+      const emoji = document.getElementById('np-emoji').value;
+      const variants = document.getElementById('np-variants').value.split(',').map(v => v.trim()).filter(Boolean);
+
+      state.products.unshift({
+        id: 'P' + (state.products.length + 1),
+        name,
+        category,
+        price,
+        avgCost: cost,
+        stock,
+        minStock: 4,
+        variants: variants.length ? variants : ['Única'],
+        emoji,
+        badge: 'Nuevo'
+      });
+
+      e.target.reset();
+      closeModals();
+      showToast(`✨ "${name}" publicado en catálogo PWA y TikTok Live`, 'success');
+      renderAll();
+    }
+
+    function updateWeightedCostPreview() {
+      const prodId = document.getElementById('rs-product').value;
+      const qty = parseInt(document.getElementById('rs-qty').value || 0, 10);
+      const newCost = parseFloat(document.getElementById('rs-unit-cost').value || 0);
+      const prod = state.products.find(p => p.id === prodId);
+      const box = document.getElementById('weighted-cost-preview');
+      if (!prod || !box) return;
+
+      const totalStock = prod.stock + qty;
+      const weighted = totalStock > 0
+        ? ((prod.stock * prod.avgCost) + (qty * newCost)) / totalStock
+        : newCost;
+
+      box.innerHTML = `
+        <div class="flex justify-between text-slate-600">
+          <span>Stock actual (${prod.stock} uds × Bs ${prod.avgCost.toFixed(2)}):</span>
+          <span class="font-bold">Bs ${(prod.stock * prod.avgCost).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>Nueva compra (${qty} uds × Bs ${newCost.toFixed(2)}):</span>
+          <span class="font-bold">Bs ${(qty * newCost).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between text-[#0B3B60] font-extrabold pt-1 border-t border-slate-200">
+          <span>Nuevo Costo Promedio Ponderado (${totalStock} uds):</span>
+          <span class="text-[#10B981]">Bs ${weighted.toFixed(2)} / ud</span>
+        </div>
+      `;
+    }
+
+    function handleRestock(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('rs-product').value;
+      const qty = parseInt(document.getElementById('rs-qty').value, 10);
+      const newUnitCost = parseFloat(document.getElementById('rs-unit-cost').value);
+      const prod = state.products.find(p => p.id === prodId);
+
+      if (prod && qty > 0) {
+        const totalOldVal = prod.stock * prod.avgCost;
+        const totalNewVal = qty * newUnitCost;
+        const updatedStock = prod.stock + qty;
+        prod.avgCost = parseFloat(((totalOldVal + totalNewVal) / updatedStock).toFixed(2));
+        prod.stock = updatedStock;
+
+        closeModals();
+        showToast(`📦 +${qty} uds ingresadas. Nuevo costo promedio: Bs ${prod.avgCost.toFixed(2)}`, 'success');
+        renderAll();
+      }
+    }
+
+    // Pedidos y Cobros QR
+    function setOrderFilter(filter) {
+      state.orderFilter = filter;
+      document.querySelectorAll('.order-filter-btn').forEach(btn => {
+        const active = btn.dataset.orderFilter === filter;
+        btn.className = active
+          ? 'order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-[#0B3B60] text-white shrink-0'
+          : 'order-filter-btn min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0';
+      });
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const list = state.orderFilter === 'todos'
+        ? state.orders
+        : state.orders.filter(o => o.status === state.orderFilter);
+
+      const badgeMap = {
+        'Pendiente QR': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Pagado': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Por Cobrar / Fiado': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      // Tabla Desktop
+      const tbody = document.getElementById('orders-table-body');
+      tbody.innerHTML = list.map(o => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3.5 px-4 font-extrabold text-[#0B3B60]">#${o.id}<span class="block text-[11px] font-normal text-slate-400">${o.time}</span></td>
+          <td class="py-3.5 px-4">
+            <p class="font-bold text-slate-900">${o.client}</p>
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-[#0F4C81] mt-0.5">${o.origin} • +591 ${o.phone}</span>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${o.items}</td>
+          <td class="py-3.5 px-4 font-black text-slate-900">Bs ${o.total.toFixed(2)}</td>
+          <td class="py-3.5 px-4">
+            <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full border ${badgeMap[o.status] || ''}">${o.status}</span>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            ${o.status !== 'Pagado' ? `
+              <button onclick="openOrderQR('${o.id}')" class="px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-xs transition">
+                📲 Cobrar QR
+              </button>
+            ` : `<span class="text-xs font-bold text-emerald-600">✓ Conciliado</span>`}
+          </td>
+        </tr>
+      `).join('');
+
+      // Tarjetas Móvil
+      const mobList = document.getElementById('orders-mobile-list');
+      mobList.innerHTML = list.map(o => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-black text-[#0B3B60]">#${o.id}</span>
+                <span class="text-sm font-extrabold text-slate-900">${o.client}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${o.origin} • ${o.time}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeMap[o.status] || ''}">${o.status}</span>
+          </div>
+          <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${o.items}</p>
+          <div class="flex items-center justify-between pt-1">
+            <p class="text-base font-black text-slate-900">Bs ${o.total.toFixed(2)}</p>
+            ${o.status !== 'Pagado' ? `
+              <button onclick="openOrderQR('${o.id}')" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold shadow-xs transition">
+                📲 Cobrar QR
+              </button>
+            ` : `<span class="text-xs font-bold text-emerald-600">✓ Pago Conciliado</span>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openOrderQR(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      state.activeQROrderId = orderId;
+      state.qrSecondsLeft = 900;
+      document.getElementById('qr-custom-amount-box').classList.add('hidden');
+      document.getElementById('qr-modal-title').textContent = `Cobro QR • Pedido #${order.id}`;
+      document.getElementById('qr-amount-display').textContent = order.total.toFixed(2);
+      document.getElementById('qr-client-detail').textContent = `${order.client} • ${order.items}`;
+      openModal('modal-qr-payment');
+    }
+
+    function openQuickQR() {
+      state.activeQROrderId = null;
+      state.qrSecondsLeft = 900;
+      document.getElementById('qr-custom-amount-box').classList.remove('hidden');
+      document.getElementById('qr-modal-title').textContent = 'Cobro QR Interoperable Libre';
+      const val = parseFloat(document.getElementById('qr-custom-input').value || 165);
+      document.getElementById('qr-amount-display').textContent = val.toFixed(2);
+      document.getElementById('qr-client-detail').textContent = 'Venta directa mostrador / WhatsApp';
+      openModal('modal-qr-payment');
+    }
+
+    function updateQRDisplayAmount(val) {
+      const num = parseFloat(val || 0);
+      document.getElementById('qr-amount-display').textContent = num.toFixed(2);
+    }
+
+    function sendQRToWhatsApp() {
+      state.waMessagesUsed += 1;
+      closeModals();
+      showToast('💬 QR BCB con monto exacto enviado al WhatsApp del cliente', 'success');
+      renderHome();
+    }
+
+    function confirmQRPaid() {
+      let amount = 0;
+      if (state.activeQROrderId) {
+        const order = state.orders.find(o => o.id === state.activeQROrderId);
+        if (order) {
+          order.status = 'Pagado';
+          amount = order.total;
+          // Si el cliente tenía deuda pendiente por este monto, descontar
+          const cust = state.customers.find(c => c.name === order.client);
+          if (cust && cust.owed > 0) {
+            cust.owed = Math.max(0, cust.owed - amount);
+          }
+          showToast(`✅ Pago QR de Bs ${amount.toFixed(2)} confirmado (#${order.id})`, 'success');
+        }
+      } else {
+        amount = parseFloat(document.getElementById('qr-custom-input').value || 0);
+        showToast(`✅ Cobro QR directo de Bs ${amount.toFixed(2)} registrado`, 'success');
+      }
+
+      if (amount > 0) {
+        state.soldToday += amount;
+        state.netProfitToday += parseFloat((amount * 0.45).toFixed(2));
+        state.ordersCountToday += 1;
+      }
+
+      closeModals();
+      renderAll();
+    }
+
+    // CRM y Analítica
+    let activeCRMCustomer = null;
+    function renderCRM() {
+      const originColors = {
+        'TikTok Live': 'bg-rose-50 text-rose-700',
+        'Facebook': 'bg-sky-50 text-[#0F4C81]',
+        'Instagram': 'bg-purple-50 text-purple-700',
+        'QR Catálogo': 'bg-emerald-50 text-emerald-700'
+      };
+
+      // Tabla Desktop
+      const tbody = document.getElementById('crm-table-body');
+      tbody.innerHTML = state.customers.map(c => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3.5 px-5">
+            <p class="font-extrabold text-slate-900">${c.name}</p>
+            <p class="text-xs text-slate-500">+591 ${c.phone} • ${c.ordersCount} compras</p>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${originColors[c.origin] || 'bg-slate-100 text-slate-700'}">${c.origin}</span>
+          </td>
+          <td class="py-3.5 px-4 font-bold text-slate-800">Bs ${c.totalSpent.toFixed(2)}</td>
+          <td class="py-3.5 px-4">
+            ${c.owed > 0
+              ? `<span class="font-black text-amber-600">Bs ${c.owed.toFixed(2)}</span>`
+              : `<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">Sin deuda ✓</span>`
+            }
+          </td>
+          <td class="py-3.5 px-5 text-right">
+            <div class="inline-flex items-center gap-2">
+              <button onclick="openCRMWhatsAppModal('${c.id}')" class="px-3 py-1.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold transition">
+                💬 Cobrar por WhatsApp
+              </button>
+              ${c.owed > 0 ? `
+                <button onclick="settleCustomerDebt('${c.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                  Saldar
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      // Tarjetas Móvil
+      const mobList = document.getElementById('crm-mobile-list');
+      mobList.innerHTML = state.customers.map(c => `
+        <div class="p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-extrabold text-slate-900">${c.name}</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${originColors[c.origin] || 'bg-slate-100'}">${c.origin}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">+591 ${c.phone} • Total comprado: <strong>Bs ${c.totalSpent}</strong></p>
+            </div>
+            ${c.owed > 0 ? `
+              <div class="text-right shrink-0">
+                <span class="text-[10px] font-bold text-amber-700 block">Me debe</span>
+                <span class="text-sm font-black text-amber-600">Bs ${c.owed.toFixed(2)}</span>
+              </div>
+            ` : `<span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">Al día ✓</span>`}
+          </div>
+          <p class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl">${c.lastNote}</p>
+          <div class="flex items-center justify-end gap-2">
+            ${c.owed > 0 ? `
+              <button onclick="settleCustomerDebt('${c.id}')" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                Marcar Saldado
+              </button>
+            ` : ''}
+            <button onclick="openCRMWhatsAppModal('${c.id}')" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-extrabold">
+              💬 Cobrar por WhatsApp
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCRMWhatsAppModal(custId) {
+      const cust = state.customers.find(c => c.id === custId);
+      if (!cust) return;
+      activeCRMCustomer = cust;
+      const msg = cust.owed > 0
+        ? `¡Hola ${cust.name}! 👋 Te saludamos de *Killa Moda & Glow* (VentaFacil).\n\nTienes un saldo pendiente de *Bs ${cust.owed.toFixed(2)}* por tu pedido de ${cust.origin}.\n\n📲 Puedes completarlo al instante escaneando nuestro QR interoperable (válido con Yape, Banco Unión, BNB y Mercantil).\n\n¡Gracias por tu preferencia! ✨`
+        : `¡Hola ${cust.name}! 👋 Gracias por ser clienta VIP de *Killa Moda & Glow*.\n\nHoy a las 21:00 estaremos en *TikTok Live Drop* con prendas exclusivas. ¡Te esperamos! ✨`;
+
+      document.getElementById('crm-wa-message-preview').textContent = msg;
+      openModal('modal-crm-whatsapp');
+    }
+
+    function copyCRMMessage() {
+      const text = document.getElementById('crm-wa-message-preview').textContent;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('📋 Mensaje estructurado copiado al portapapeles', 'success');
+    }
+
+    function dispatchCRMMessage() {
+      closeModals();
+      showToast(`💬 Resumen enviado a ${activeCRMCustomer?.name || 'cliente'} vía Coexistencia (Bs 0)`, 'success');
+    }
+
+    function settleCustomerDebt(custId) {
+      const cust = state.customers.find(c => c.id === custId);
+      if (!cust || cust.owed <= 0) return;
+      const paid = cust.owed;
+      cust.owed = 0;
+      state.soldToday += paid;
+      state.netProfitToday += parseFloat((paid * 0.45).toFixed(2));
+      showToast(`✅ Saldo de Bs ${paid.toFixed(2)} cobrado a ${cust.name}`, 'success');
+      renderAll();
+    }
+
+    // =====================================================================
+    // VISTA COMPRADOR EN TIKTOK LIVE DROP
+    // =====================================================================
+    const selectedVariantsMap = {};
+
+    function renderClientCatalog() {
+      const list = document.getElementById('client-catalog-list');
+      list.innerHTML = state.products.map(p => {
+        const outOfStock = p.stock <= 0;
+        const currentVar = selectedVariantsMap[p.id] || p.variants[0] || 'Única';
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">${p.badge}</span>
+                <span class="text-xs font-extrabold ${outOfStock ? 'text-rose-600' : 'text-slate-700'}">
+                  ${outOfStock ? 'Agotado en Live' : `Quedan ${p.stock} uds`}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-3xl shrink-0">
+                  ${p.emoji}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${p.name}</h3>
+                  <p class="text-lg font-black text-[#0B3B60] mt-0.5">Bs ${p.price.toFixed(2)}</p>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">Elige talla / color disponible:</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${p.variants.map(v => `
+                    <button onclick="selectClientVariant('${p.id}', '${v}')" class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition ${currentVar === v ? 'border-[#0B3B60] bg-sky-50 text-[#0B3B60]' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                      ${v}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <button ${outOfStock ? 'disabled' : ''} onclick="reserveProductAsClient('${p.id}')" class="w-full min-h-[44px] py-2.5 rounded-xl font-extrabold text-xs transition active:scale-[0.98] ${outOfStock ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-[#0B3B60] hover:bg-[#0F4C81] text-white shadow-xs'}">
+              ${outOfStock ? 'Sin stock disponible' : '🔒 Reservar ahora (Bloqueo 10 min)'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectClientVariant(productId, variant) {
+      selectedVariantsMap[productId] = variant;
+      renderClientCatalog();
+    }
+
+    function reserveProductAsClient(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+
+      // Si ya tenía una reserva anterior sin confirmar, devolver stock primero
+      if (state.clientReservation) {
+        const prevProd = state.products.find(p => p.id === state.clientReservation.productId);
+        if (prevProd) prevProd.stock += 1;
+      }
+
+      const chosenVariant = selectedVariantsMap[productId] || prod.variants[0] || 'Única';
+      prod.stock -= 1;
+
+      state.clientReservation = {
+        productId: prod.id,
+        productName: prod.name,
+        price: prod.price,
+        variant: chosenVariant,
+        secondsLeft: 600
+      };
+
+      const banner = document.getElementById('client-active-reservation');
+      banner.classList.remove('hidden');
+      document.getElementById('client-res-summary').textContent = `${prod.name} (${chosenVariant}) • Total: Bs ${prod.price.toFixed(2)}`;
+
+      showToast('🔒 ¡Unidad bloqueada por 10:00 minutos para ti!', 'success');
+      renderClientCatalog();
+      renderAll();
+    }
+
+    function openClientCheckoutModal() {
+      if (!state.clientReservation) return;
+      const r = state.clientReservation;
+      document.getElementById('checkout-item-box').innerHTML = `
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-900">${r.productName}</p>
+          <p class="text-xs text-slate-500">Variante: <strong>${r.variant}</strong> • Origen: TikTok Live</p>
+        </div>
+        <p class="text-base font-black text-[#0B3B60]">Bs ${r.price.toFixed(2)}</p>
+      `;
+      openModal('modal-client-checkout');
+    }
+
+    function submitClientOrder(e) {
+      e.preventDefault();
+      if (!state.clientReservation) return;
+      const r = state.clientReservation;
+      const name = document.getElementById('co-name').value.trim();
+      const phone = document.getElementById('co-phone').value.trim();
+      const zone = document.getElementById('co-zone').value;
+
+      const newOrderId = 'VF-' + (105 + state.orders.length);
+      state.orders.unshift({
+        id: newOrderId,
+        client: name,
+        phone,
+        origin: 'TikTok Live',
+        items: `1x ${r.productName} (${r.variant}) • ${zone}`,
+        total: r.price,
+        status: 'Pendiente QR',
+        time: 'Recién enviado'
+      });
+
+      state.clientReservation = null;
+      document.getElementById('client-active-reservation').classList.add('hidden');
+      e.target.reset();
+      closeModals();
+      showToast(`💬 Pedido #${newOrderId} enviado a WhatsApp. ¡Vuelve a Modo Emprendedor para cobrarlo!`, 'success');
+      renderAll();
+    }
+
+    // Temporizador en tiempo real (1 segundo)
+    setInterval(() => {
+      // Reservas atómicas del Live
+      for (let i = state.atomicLocks.length - 1; i >= 0; i--) {
+        state.atomicLocks[i].secondsLeft -= 1;
+        if (state.atomicLocks[i].secondsLeft <= 0) {
+          const expired = state.atomicLocks.splice(i, 1)[0];
+          const prod = state.products.find(p => p.name === expired.productName);
+          if (prod) prod.stock += 1;
+          showToast(`⏱️ Reserva expirada de ${expired.buyer}: stock devuelto automáticamente`, 'warning');
+          renderAll();
+        }
+      }
+
+      // Reserva activa del comprador en Vista Cliente
+      if (state.clientReservation) {
+        state.clientReservation.secondsLeft -= 1;
+        if (state.clientReservation.secondsLeft <= 0) {
+          const prod = state.products.find(p => p.id === state.clientReservation.productId);
+          if (prod) prod.stock += 1;
+          state.clientReservation = null;
+          document.getElementById('client-active-reservation').classList.add('hidden');
+          showToast('⏱️ Tu reserva de 10 minutos expiró y la prenda volvió al stock.', 'warning');
+          renderClientCatalog();
+          renderAll();
+        } else {
+          const mins = Math.floor(state.clientReservation.secondsLeft / 60);
+          const secs = String(state.clientReservation.secondsLeft % 60).padStart(2, '0');
+          const timerEl = document.getElementById('client-res-timer');
+          if (timerEl) timerEl.textContent = `${String(mins).padStart(2, '0')}:${secs}`;
+        }
+      }
+
+      // Vigencia QR modal
+      if (!document.getElementById('modal-qr-payment').classList.contains('hidden')) {
+        state.qrSecondsLeft = Math.max(0, state.qrSecondsLeft - 1);
+        const m = Math.floor(state.qrSecondsLeft / 60);
+        const s = String(state.qrSecondsLeft % 60).padStart(2, '0');
+        document.getElementById('qr-expiry-timer').textContent = `${String(m).padStart(2, '0')}:${s}`;
+      }
+
+      if (state.activeTab === 'live' && state.mode === 'merchant') {
+        renderLive();
+      }
+    }, 1000);
+
+    function renderAll() {
+      renderHome();
+      renderLive();
+      renderCatalog();
+      renderOrders();
+      renderCRM();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
